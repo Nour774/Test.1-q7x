@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <title>اختبار رفع ملف</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      background: #f5f5f5;
+    }
+    #uploadBtn {
+      width: 140px;
+      height: 140px;
+      background: white;
+      border-radius: 20px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 70px;
+      cursor: pointer;
+      border: 3px dashed #777;
+      color: #444;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div id="uploadBtn">+</div>
+  <input type="file" id="fileInput" style="display:none;" />
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <script>
+    // =============================
+    //        إعداد Supabase
+    // =============================
+    const supabase = window.supabase.createClient(
+      "https://hmamaaqtnzevrrmgtgxk.supabase.co",       // ضع رابط مشروعك
+      "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhtYW1hYXF0bnpldnJybWd0Z3hrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjIzNTgzMDAsImV4cCI6MjA3NzkzNDMwMH0.tk_S2URpkYvf8xnsPJl3Dqh4jzKwhVm0alWl8oHo-SE"                            // ضع المفتاح العام anon key
+    );
+
+    const bucket = "chat-media"; // ← ضع اسم الباكت كما هو بالضبط!
+
+    const uploadBtn = document.getElementById("uploadBtn");
+    const fileInput = document.getElementById("fileInput");
+
+    uploadBtn.onclick = () => fileInput.click();
+
+    fileInput.onchange = async () => {
+      const file = fileInput.files[0];
+      if (!file) return;
+
+      const fileName = `${crypto.randomUUID()}_${Date.now()}_${file.name}`;
+
+      // رفع الملف
+      const { data, error } = await supabase.storage
+        .from(bucket)
+        .upload(fileName, file);
+
+      if (error) {
+        console.error("Upload Error:", error);
+        alert("فشل في الرفع: " + error.message);
+        return;
+      }
+
+      // الحصول على رابط مباشر
+      const { data: urlData } = supabase.storage
+        .from(bucket)
+        .getPublicUrl(fileName);
+
+      alert("تم الرفع بنجاح! \nالرابط:\n" + urlData.publicUrl);
+      console.log("Uploaded:", urlData.publicUrl);
+    };
+  </script>
+
+</body>
+</html>
